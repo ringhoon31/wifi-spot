@@ -29,7 +29,9 @@ const useKakaoLoader = () => {
                     `script[data-kakao-sdk="true"]`
                 )
                 if (existing) {
-                    existing.addEventListener('load', resolve(window.kakao))
+                    existing.addEventListener('load', () => {
+                        resolve(window.kakao)
+                    })
 
                     existing.addEventListener('error', () => {
                         reject(new Error('kakao sdk 로드 실패'))
@@ -37,22 +39,22 @@ const useKakaoLoader = () => {
                     return
                 }
                 const script = document.createElement('script')
-                script.dataset.kakaoSdk='true'
-                script.async=true
+                script.dataset.kakaoSdk = 'true'
+                script.async = true
 
-                script.src=
-                `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${key}&autoload=false`
+                script.src =
+                    `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${key}&autoload=false`
 
-                script.onload=()=>resolve(window.kakao)
-                script.onerror=()=>
+                script.onload = () => resolve(window.kakao)
+                script.onerror = () =>
                     reject(new Error('kakao sdk 로드 실패'))
                 document.head.appendChild(script)
 
             })
         }
         kakaoPromise
-        .then(()=>setReady(true))
-        .catch((e)=>setError(e))
+            .then(() => setReady(true))
+            .catch((e) => setError(e))
 
     }, [])
 
