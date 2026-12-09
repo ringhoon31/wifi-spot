@@ -1,6 +1,19 @@
 import React, { useEffect, useRef } from 'react'
 import useKakaoLoader from '../hooks/useKakaoLoader'
+import { useFavoritesContext } from '../contexts/FavoritesContext'
+
+const makeInfoHtml = (spot, fav) => `
+<div class="p-2 min-w-[160px]">
+                    <div class="font-semibold text-sm">
+                    ${fav ? '❤' : '♡'}
+                    ${spot.name}</div>
+                    <div class="text-xs text-slate-500 mt-1">${spot.detail || '-'}</div>
+                    <div class="text-xs text-slate-500">${spot.phone || '-'}</div>
+                </div>
+`
+
 const MapView = ({ selectedSpot, spots = [] }) => {
+  const { isFavorite } = useFavoritesContext()
   const mapRef = useRef(null)
   const mapInstanceRef = useRef(null)
   const markersRef = useRef([])
@@ -42,14 +55,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
     )
 
     if (marker && infoRef.current) {
-      infoRef.current.setContent(
-        `
-        <div class="p-2 min-w-[160px]">
-                    <div class="font-semibold text-sm">${selectedSpot.name}</div>
-                    <div class="text-xs text-slate-500 mt-1">${selectedSpot.detail || '-'}</div>
-                    <div class="text-xs text-slate-500">${selectedSpot.phone || '-'}</div>
-                </div>
-        `
+      infoRef.current.setContent(makeInfoHtml(selectedSpot, isFavorite(selectedSpot))
       )
       infoRef.current.open(map, marker)
     }
@@ -74,14 +80,8 @@ const MapView = ({ selectedSpot, spots = [] }) => {
       markersRef.current.push(marker)
       window.kakao.maps.event.addListener(marker, 'click', () => {
         if (infoRef.current) {
-          infoRef.current.setContent(
-            `
-            <div class="p-2 min-w-[160px]">
-                          <div class="font-semibold text-sm">${spot.name}</div>
-                          <div class="text-xs text-slate-500 mt-1">${spot.detail || '-'}</div>
-                          <div class="text-xs text-slate-500">${spot.phone || '-'}</div>
-              </div>
-            `
+          infoRef.current.setContent(makeInfoHtml(spot, isFavorite(spot))
+
           )
           infoRef.current.open(map, marker)
         }
