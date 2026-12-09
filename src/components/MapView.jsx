@@ -1,14 +1,15 @@
 import React, { useEffect, useRef } from 'react'
 import useKakaoLoader from '../hooks/useKakaoLoader'
 import { useFavoritesContext } from '../contexts/FavoritesContext'
+import { isSameSpot } from '../hooks/useFavorites'
 
 const makeInfoHtml = (spot, fav) => `
-<div class="p-2 min-w-[160px]">
+        <div class="p-2 min-w-[160px]">
                     <div class="font-semibold text-sm">
                     ${fav ? '❤' : '♡'}
                     ${spot.name}</div>
                     <div class="text-xs text-slate-500 mt-1">${spot.detail || '-'}</div>
-                    <div class="text-xs text-slate-500">${spot.phone || '-'}</div>
+                    <div class="text-xs text-slate-500">${spot.category || '편의점'}</div>
                 </div>
 `
 
@@ -19,6 +20,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
   const markersRef = useRef([])
   const infoRef = useRef(null)
   const { ready, error } = useKakaoLoader()
+  const openSpotRef = useRef(null)
 
   useEffect(() => {
     if (!ready || !mapRef.current || mapInstanceRef.current) return
@@ -26,8 +28,8 @@ const MapView = ({ selectedSpot, spots = [] }) => {
     const { kakao } = window
 
     mapInstanceRef.current = new window.kakao.maps.Map(mapRef.current, {
-      center: new kakao.maps.LatLng(37.2636, 127.0286),
-      level: 7
+      center: new kakao.maps.LatLng(37.5665, 126.9780),
+      level: 8
     })
 
     infoRef.current = new window.kakao.maps.InfoWindow({
@@ -51,13 +53,13 @@ const MapView = ({ selectedSpot, spots = [] }) => {
     map.setLevel(3)
 
     const marker = markersRef.current.find(
-      (m) => m.spot?.name == selectedSpot.name
+      (m) => isSameSpot(m.spot, selectedSpot)
     )
-
     if (marker && infoRef.current) {
       infoRef.current.setContent(makeInfoHtml(selectedSpot, isFavorite(selectedSpot))
       )
       infoRef.current.open(map, marker)
+      openSpotRef.current = selectedSpot
     }
 
   }, [ready, selectedSpot])
@@ -81,14 +83,19 @@ const MapView = ({ selectedSpot, spots = [] }) => {
       window.kakao.maps.event.addListener(marker, 'click', () => {
         if (infoRef.current) {
           infoRef.current.setContent(makeInfoHtml(spot, isFavorite(spot))
-
           )
           infoRef.current.open(map, marker)
+          openSpotRef.current = spot
         }
       })
     })
-  }, [ready, spots])
+  }, [ready, selectedSpot, spots, isFavorite])
 
+  useEffect(() => {
+    if (!infoRef.current || !openSpotRef.current) return
+    const spot = openSpotRef.current
+    infoRef.current.setContent(makeInfoHtml(spot, isFavorite(spot)))
+  }, [isFavorite])
   return (
     <div className='relative h-full w-full'>
       <div ref={mapRef} className='h-full w-full' />

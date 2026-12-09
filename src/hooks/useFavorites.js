@@ -1,25 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react'
 
 
-const STORAGE_KEY = 'wifi-spot-favorites'
+const STORAGE_KEY = 'shop-spot-favorites'
 
 const getStoredFavorites = () => {
     try {
         const raw = localStorage.getItem(STORAGE_KEY)
+        const data = raw ? JSON.parse(raw) : []
 
-        return raw ? JSON.parse(raw) : []
+        return Array.isArray(data) ? data : []
     } catch (error) {
         return []
     }
 }
 
-export const isSameSpot = (a, b) => (
+export const isSameSpot = (a, b) => {
+    if (!a || !b) return false
 
-    a?.name == b?.name &&
-    a?.lat == b?.lat &&
-    a?.lng == b?.lng
-
-)
+    return a.id === b.id
+}
 
 
 const useFavorites = () => {
