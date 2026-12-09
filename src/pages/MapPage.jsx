@@ -34,11 +34,6 @@ const MapPage = () => {
 
   }, [q])
 
-  const isSameSpot = (a, b) => {
-    a?.name == b?.name &&
-      a?.lat == b?.lat &&
-      a?.lng == b?.lng
-  }
 
   const spotsToShow = useMemo(() => {
     if (!selectedSpot) return filtered
@@ -90,10 +85,10 @@ const MapPage = () => {
           {filtered.map((item, idx) => (
             <li
               onClick={() => setSelectedSpot(item)}
-              key={idx.id}
+              key={item.id}
               className={`cursor-pointer rounded-xl border p-3 transition ${isSameSpot(selectedSpot, item)
-                  ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/20'
-                  : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/20'
+                : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}>
               <div className='min-w-0'>
                 <div className='truncate text-sm font-semibold'>

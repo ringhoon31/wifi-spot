@@ -13,7 +13,7 @@ const FavoritesPage = () => {
       </h1>
 
       <p className='mt-1 text-sm text-slate-500'>
-        즐겨찾기한 편의점 {favorites.length}개
+        즐겨찾기한 상점 {favorites.length}개
       </p>
 
       {favorites.length === 0 && (
@@ -29,7 +29,7 @@ const FavoritesPage = () => {
             to='/map'
             className='mt-4 inline-block rounded-xl bg-blue-600 px-4 py-2 text-sm text-white'
           >
-            편의점 찾기
+            상점 찾기
           </Link>
 
         </div>

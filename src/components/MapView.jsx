@@ -4,13 +4,20 @@ import { useFavoritesContext } from '../contexts/FavoritesContext'
 import { isSameSpot } from '../hooks/useFavorites'
 
 const makeInfoHtml = (spot, fav) => `
-        <div class="p-2 min-w-[160px]">
-                    <div class="font-semibold text-sm">
-                    ${fav ? '❤' : '♡'}
-                    ${spot.name}</div>
-                    <div class="text-xs text-slate-500 mt-1">${spot.detail || '-'}</div>
-                    <div class="text-xs text-slate-500">${spot.category || '편의점'}</div>
-                </div>
+    <div class="w-[240px] box-border p-3 pr-6 whitespace-normal break-keep">
+        <div class="font-semibold text-sm leading-5 break-words">
+            ${fav ? '❤' : '♡'}
+            ${spot.name}
+        </div>
+
+        <div class="text-xs text-slate-500 mt-2 leading-5 break-words">
+            ${spot.detail || '-'}
+        </div>
+
+        <div class="text-xs text-slate-500 mt-1">
+            ${spot.category || '상점'}
+        </div>
+    </div>
 `
 
 const MapView = ({ selectedSpot, spots = [] }) => {
@@ -27,10 +34,12 @@ const MapView = ({ selectedSpot, spots = [] }) => {
 
     const { kakao } = window
 
-    mapInstanceRef.current = new window.kakao.maps.Map(mapRef.current, {
+    mapInstanceRef.current = new window.kakao.maps.Map(
+      mapRef.current, {
       center: new kakao.maps.LatLng(37.5665, 126.9780),
       level: 8
-    })
+    }
+    )
 
     infoRef.current = new window.kakao.maps.InfoWindow({
       zIndex: 10,
@@ -38,31 +47,6 @@ const MapView = ({ selectedSpot, spots = [] }) => {
     })
 
   }, [ready])
-
-  useEffect(() => {
-
-    if (!ready || !selectedSpot || !window.kakao?.maps || !mapInstanceRef.current) return
-
-    const map = mapInstanceRef.current
-    const { lat, lng } = selectedSpot
-
-    if (!lat || !lng) return
-
-    const position = new window.kakao.maps.LatLng(Number(lat), Number(lng))
-    map.setCenter(position)
-    map.setLevel(3)
-
-    const marker = markersRef.current.find(
-      (m) => isSameSpot(m.spot, selectedSpot)
-    )
-    if (marker && infoRef.current) {
-      infoRef.current.setContent(makeInfoHtml(selectedSpot, isFavorite(selectedSpot))
-      )
-      infoRef.current.open(map, marker)
-      openSpotRef.current = selectedSpot
-    }
-
-  }, [ready, selectedSpot])
 
 
   useEffect(() => {
@@ -75,35 +59,90 @@ const MapView = ({ selectedSpot, spots = [] }) => {
 
     spots.forEach((spot) => {
       if (!spot.lat || !spot.lng) return
-      const position = new window.kakao.maps.LatLng(Number(spot.lat), Number(spot.lng))
-      const marker = new window.kakao.maps.Marker({ position, map })
+
+      const position = new window.kakao.maps.LatLng(
+        Number(spot.lat),
+        Number(spot.lng)
+      )
+
+      const marker = new window.kakao.maps.Marker({
+        position,
+        map
+      })
 
       marker.spot = spot
       markersRef.current.push(marker)
+
       window.kakao.maps.event.addListener(marker, 'click', () => {
         if (infoRef.current) {
-          infoRef.current.setContent(makeInfoHtml(spot, isFavorite(spot))
+          infoRef.current.setContent(
+            makeInfoHtml(spot, isFavorite(spot))
           )
+
           infoRef.current.open(map, marker)
           openSpotRef.current = spot
         }
       })
     })
+
+  }, [ready, spots, isFavorite])
+
+  useEffect(() => {
+    if (!ready || !selectedSpot || !window.kakao?.maps || !mapInstanceRef.current) return
+
+    const map = mapInstanceRef.current
+    const { lat, lng } = selectedSpot
+
+    if (!lat || !lng) return
+
+    const position = new window.kakao.maps.LatLng(
+      Number(lat),
+      Number(lng)
+    )
+
+    map.setCenter(position)
+    map.setLevel(3)
+
+    const marker = markersRef.current.find(
+      (m) => isSameSpot(m.spot, selectedSpot)
+    )
+
+    if (marker && infoRef.current) {
+      infoRef.current.setContent(
+        makeInfoHtml(selectedSpot, isFavorite(selectedSpot))
+      )
+
+      infoRef.current.open(map, marker)
+      openSpotRef.current = selectedSpot
+    }
+
   }, [ready, selectedSpot, spots, isFavorite])
 
   useEffect(() => {
     if (!infoRef.current || !openSpotRef.current) return
+
     const spot = openSpotRef.current
-    infoRef.current.setContent(makeInfoHtml(spot, isFavorite(spot)))
+
+    infoRef.current.setContent(
+      makeInfoHtml(spot, isFavorite(spot))
+    )
+
   }, [isFavorite])
+
+
   return (
     <div className='relative h-full w-full'>
       <div ref={mapRef} className='h-full w-full' />
+
       {!ready && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-50 p-6 text-center">
+
           <div className="text-sm font-semibold text-slate-700">
-            {error ? '지도를 불러오지 못했어요' : '지도를 불러오는 중....'}
+            {error
+              ? '지도를 불러오지 못했어요'
+              : '지도를 불러오는 중....'}
           </div>
+
           {error && (
             <p className="max-w-xs text-xs leading-relaxed text-slate-500">
               {error.message} <br />
@@ -111,6 +150,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
               카카오 맵 사용설정을 확인해 보세요
             </p>
           )}
+
         </div>
       )}
     </div>
