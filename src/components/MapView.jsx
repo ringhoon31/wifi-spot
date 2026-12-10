@@ -3,6 +3,9 @@ import useKakaoLoader from '../hooks/useKakaoLoader'
 import { useFavoritesContext } from '../contexts/FavoritesContext'
 import { isSameSpot } from '../hooks/useFavorites'
 
+export const getDirectionUrl = (spot) => `https://map.kakao.com/link/to/${encodeURIComponent(spot.name)},${spot.lat},${spot.lng}`
+
+
 const makeInfoHtml = (spot, fav) => `
     <div class="w-[240px] box-border p-3 pr-6 whitespace-normal break-keep">
         <div class="font-semibold text-sm leading-5 break-words">
@@ -17,6 +20,9 @@ const makeInfoHtml = (spot, fav) => `
         <div class="text-xs text-slate-500 mt-1">
             ${spot.category || '상점'}
         </div>
+        <a href=${getDirectionUrl(spot)} target="_blank" rel="noreferror"   class="mt-2 inline-block rounded bg-yellow-300 px-2 py-0.5 text-xs font-semibold text-slate-900">
+        길찾기
+        </a>
     </div>
 `
 
