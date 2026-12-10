@@ -4,6 +4,12 @@ import shopData from '../assets/shop.json'
 import { useLocation } from 'react-router-dom'
 import { useFavoritesContext } from '../contexts/FavoritesContext'
 import { isSameSpot } from '../hooks/useFavorites'
+const categoryColors = {
+  '편의점': 'bg-green-100 text-green-700',
+  '마트': 'bg-blue-100 text-blue-700',
+  '문구점': 'bg-amber-100 text-amber-700',
+  '생활용품점': 'bg-purple-100 text-purple-700'
+}
 const MapPage = () => {
   const [input, setInput] = useState('')
   const [q, setQ] = useState('')
@@ -99,7 +105,8 @@ const MapPage = () => {
                 </div>
                 <div className='mt-2 flex flex-wrap items-center gap-1.5 text-[11px]'>
                   {item.category && (
-                    <span className='rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600'>{item.category}</span>
+                    <span className={`rounded-md px-1.5 py-0.5
+        ${categoryColors[item.category] || 'bg-slate-100 text-slate-600'}`}>{item.category}</span>
                   )}
                   {item.phone && (
                     <span className='rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600'>{item.phone}</span>
