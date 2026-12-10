@@ -116,8 +116,14 @@ const MapPage = () => {
               >
                 {isFavorite(item) ? '❤' : '♡'}
               </span>
-              <a href={getDirectionUrl(item)} target="_blank" rel="noreferror" class="mt-2 inline-block rounded bg-yellow-300 px-2 py-0.5 text-xs font-semibold text-slate-900" />
-              길찾기
+              <a href={getDirectionUrl(item)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="mt-2 inline-block rounded bg-yellow-300 px-2 py-0.5 text-xs font-semibold text-slate-900"
+              >
+                길찾기
+              </a>
             </li>
           ))}
 
